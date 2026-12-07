@@ -30,7 +30,6 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       color: var(--ink-main);
       background-color: var(--room-dark);
-      /* พื้นหลังฟีลร้านเสื้อผ้าโทนปูนดิบ + ไฟสปอตไลต์ส่องลงมาจากด้านบน */
       background-image:
         radial-gradient(ellipse 75% 36% at 50% 0%, rgba(255, 245, 224, 0.24) 0%, rgba(255, 245, 224, 0.06) 50%, transparent 78%),
         linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
@@ -47,7 +46,6 @@
       padding-bottom: 92px;
     }
 
-    /* Topbar */
     .topbar {
       position: sticky;
       top: 0;
@@ -129,7 +127,6 @@
       outline: none;
     }
 
-    /* Story Circles Strip */
     .story-strip {
       display: flex;
       gap: 12px;
@@ -193,7 +190,6 @@
       font-weight: 700;
     }
 
-    /* Collection Header */
     .collection-header {
       padding: 14px 14px 8px;
       text-align: center;
@@ -213,7 +209,6 @@
       color: rgba(242, 243, 245, 0.68);
     }
 
-    /* Hanging Rail in Store */
     .rail-section {
       position: relative;
       margin: 8px 12px 16px;
@@ -323,7 +318,6 @@
       text-align: center;
     }
 
-    /* Studio Archive Grid */
     .archive-section {
       padding: 0 12px;
     }
@@ -386,7 +380,6 @@
       color: var(--accent-sold);
     }
 
-    /* Floating View Bag */
     .floating-bag-wrap {
       position: fixed;
       left: 50%;
@@ -412,7 +405,6 @@
       cursor: pointer;
     }
 
-    /* Drawer & Modal Sheet */
     .backdrop {
       position: fixed;
       inset: 0;
@@ -648,8 +640,8 @@
         price: 3900,
         spec: "Size 30x30 · Waist (วัดจริง) 36\" · Length (ยาว) 40\" · Leg opening (ปลายขา) 9\" · Condition 9/10",
         sold: false,
-        frontImg: "./IMG_5322.jpeg",
-        backImg: "./IMG_5323.jpeg"
+        frontImg: "IMG_5385.jpeg",
+        backImg: "IMG_5386.jpeg"
       }
     ];
 
@@ -684,6 +676,25 @@
     function parseBoolean(val) {
       if (typeof val === "boolean") return val;
       return String(val || "").trim().toUpperCase() === "TRUE";
+    }
+
+    function normalizeImgPath(src) {
+      const raw = String(src || "").trim();
+      if (!raw) return "";
+      if (/^https?:\/\//i.test(raw)) return raw;
+      return raw.replace(/^\.?\//, "");
+    }
+
+    function handleImgError(imgEl, code, side) {
+      const box = document.createElement("div");
+      box.className = "img-placeholder";
+      const strong = document.createElement("strong");
+      strong.textContent = code || "ITEM";
+      box.appendChild(strong);
+      box.appendChild(document.createTextNode(side || "PHOTO"));
+      if (imgEl && imgEl.parentNode) {
+        imgEl.parentNode.replaceChild(box, imgEl);
+      }
     }
 
     function parseCSV(text) {
@@ -793,18 +804,14 @@
     }
 
     function renderMedia(src, fallbackCode, sideLabel) {
-      const cleanSrc = String(src || "").trim();
+      const cleanSrc = normalizeImgPath(src);
       if (!cleanSrc) {
         return `<div class="img-placeholder"><strong>${fallbackCode}</strong>${sideLabel}</div>`;
       }
       const safeSrc = cleanSrc.replace(/"/g, "&quot;");
-      return `
-        <img
-          src="${safeSrc}"
-          alt="${fallbackCode} ${sideLabel}"
-          onerror="this.outerHTML='<div class=&quot;img-placeholder&quot;><strong>${fallbackCode}</strong>${sideLabel}</div>';"
-        />
-      `;
+      const safeCode = String(fallbackCode || "").replace(/'/g, "");
+      const safeSide = String(sideLabel || "").replace(/'/g, "");
+      return `<img src="${safeSrc}" alt="${safeCode} ${safeSide}" onload="this.style.opacity=1" onerror="handleImgError(this, '${safeCode}', '${safeSide}')" />`;
     }
 
     function renderStories() {
