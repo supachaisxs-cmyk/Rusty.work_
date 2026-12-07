@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RUSTY.WORK — Studio Rack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-studio: #f3f1ec;
+      --bg-tint: #eae7e1;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-strong: #ffffff;
+      --ink: #141414;
+      --muted: #5b5854;
+      --line: rgba(20, 20, 20, 0.12);
+      --line-strong: rgba(20, 20, 20, 0.24);
+      --sage: #2b4c39;
+      --sold: #912f2f;
+      --accent: #e6eb8a;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+      font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.72), transparent 62%),
+        linear-gradient(180deg, var(--bg-tint) 0%, var(--bg-studio) 58%, #e8ebe6 100%);
+      padding-bottom: 116px;
+      overflow-x: hidden;
+    }
+
+    .bg-watermark {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-position: center 42%;
+      background-repeat: no-repeat;
+      background-size: min(76vw, 390px) auto;
+      opacity: 0.22;
+      filter: contrast(1.05);
+    }
+
+    .mono {
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(243, 241, 236, 0.8);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sage);
+    }
+
+    .brand {
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      font-size: 13.5px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s var(--ease), transform 0.18s var(--ease), border-color 0.2s var(--ease);
+    }
+
+    .btn:hover {
+      background: var(--surface-strong);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn.dark {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .rack-stage {
+      position: relative;
+      padding: 20px 0 14px;
+      overflow: hidden;
+    }
+
+    .rack-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 18px 14px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .rail-pole {
+      position: relative;
+      height: 2px;
+      background: rgba(20, 20, 20, 0.26);
+      margin: 0 18px;
+    }
+
+    .rail-pole::before,
+    .rail-pole::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ink);
+      opacity: 0.28;
+    }
+
+    .rail-pole::before { left: -4px; }
+    .rail-pole::after { right: -4px; }
+
+    .hanger-track {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      padding: 0 24px 12px;
+      margin-top: -1px;
+      scrollbar-width: none;
+    }
+
+    .hanger-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hanger-piece {
+      flex: 0 0 134px;
+      scroll-snap-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      opacity: 0.65;
+      transform: translateY(0);
+      transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
+    }
+
+    .hanger-piece.selected {
+      opacity: 1;
+      transform: translateY(4px);
+    }
+
+    .hook {
+      width: 10px;
+      height: 10px;
+      border: 1.5px solid rgba(20, 20, 20, 0.58);
+      border-bottom: none;
+      border-radius: 999px 999px 0 0;
+    }
+
+    .hanger-arms {
+      width: 68px;
+      height: 11px;
+      position: relative;
+      margin-bottom: 2px;
+    }
+
+    .hanger-arms::before,
+    .hanger-arms::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      width: 36px;
+      height: 1.5px;
+      background: rgba(20, 20, 20, 0.52);
+    }
+
+    .hanger-arms::before {
+      left: 0;
+      transform: rotate(-14deg);
+      transform-origin: right bottom;
+    }
+
+    .hanger-arms::after {
+      right: 0;
+      transform: rotate(14deg);
+      transform-origin: left bottom;
+    }
+
+    .garment-visual {
+      position: relative;
+      width: 126px;
+      height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid transparent;
+      overflow: hidden;
+      transition: box-shadow 0.28s var(--ease), background 0.28s var(--ease), border-color 0.28s var(--ease);
+    }
+
+    .hanger-piece.selected .garment-visual {
+      background: var(--surface-strong);
+      border-color: var(--line-strong);
+      box-shadow: 0 0 0 1px var(--ink), 0 14px 28px rgba(20, 20, 20, 0.09);
+    }
+
+    .garment-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 6px;
+      display: block;
+    }
+
+    .garment-sketch {
+      width: 94px;
+      height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 1px dashed rgba(20, 20, 20, 0.22);
+      border-radius: 10px;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .side-pill {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      background: rgba(20, 20, 20, 0.78);
+      color: #fff;
+      font-size: 8.5px;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .tag-sold {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: var(--sold);
+      color: #fff;
+      font-size: 8.5px;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .piece-caption {
+      margin-top: 7px;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.38;
+    }
+
+    .detail-panel {
+      margin: 4px 16px 0;
+      padding: 16px 18px;
+      border-radius: 22px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 24px rgba(20, 20, 20, 0.04);
+    }
+
+    .detail-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .side-switch {
+      display: inline-flex;
+      padding: 2px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: var(--bg-studio);
+      flex-shrink: 0;
+    }
+
+    .side-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s var(--ease), color 0.2s var(--ease);
+    }
+
+    .side-btn.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .detail-spec {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .detail-actions {
+      margin-top: 13px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .order-preview {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px dashed var(--line-strong);
+      font-size: 11.5px;
+      line-height: 1.5;
+      white-space: pre-line;
+      color: var(--ink);
+    }
+
+    .ticker {
+      margin-top: 22px;
+      padding: 7px 0;
+      background: var(--accent);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      color: var(--ink);
+    }
+
+    .ticker-inner {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee 18s linear infinite;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .bag-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 488px;
+      background: var(--ink);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      z-index: 40;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s var(--ease);
+    }
+
+    .bag-bar:active {
+      transform: translateX(-50%) scale(0.98);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 15, 0.48);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #f6f4ef;
+      border-top: 1px solid var(--line-strong);
+      border-radius: 26px 26px 0 0;
+      padding: 20px 16px 30px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .picker-box {
+      border: 1px dashed var(--line-strong);
+      border-radius: 14px;
+      padding: 8px;
+      text-align: center;
+      background: #faf9f6;
+    }
+
+    .picker-preview {
+      width: 100%;
+      height: 82px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #fff;
+      margin-top: 7px;
+      display: none;
+    }
+
+    .picker-preview.show {
+      display: block;
+    }
+
+    .row-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-18px);
+      background: var(--ink);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-watermark" id="bgWatermark" aria-hidden="true"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="page">
+    <header class="nav">
+      <div class="brand-wrap">
+        <span class="brand-dot"></span>
+        <a href="#top" class="brand mono">RUSTY.WORK</a>
+      </div>
+      <div class="nav-right">
+        <button class="btn mono" id="langToggle" type="button">EN</button>
+        <button class="btn" id="openOwner" type="button" data-i18n="ownerBtn">โหมดเจ้าของร้าน</button>
+      </div>
+    </header>
+
+    <section class="rack-stage" id="top">
+      <div class="rack-meta mono">
+        <span>STUDIO RACK // ARCHIVE</span>
+        <span id="rackCounter">01 / 01</span>
+      </div>
+      <div class="rail-pole"></div>
+      <div class="hanger-track" id="hangerTrack"></div>
+    </section>
+
+    <section class="detail-panel" id="detailPanel"></section>
+
+    <div class="ticker mono">
+      <div class="ticker-inner">
+        RUSTY.WORK STUDIO · WORKWEAR & VINTAGE ARCHIVE · TAP HANGER TO INSPECT · SWITCH FRONT / BACK · DM @RUSTY.WORK_ TO ORDER ·
+      </div>
+    </div>
+  </div>
+
+  <button class="bag-bar" id="openBag" type="button">
+    <span style="font-size:13px; font-weight:500;" data-i18n="bagBtn">ถุงสั่งซื้อ (IG DM)</span>
+    <span class="mono" id="bagBadge" style="font-size:12px;">0 · ฿0</span>
+  </button>
+
+  <div class="overlay" id="bagOverlay">
+    <div class="sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:16px;" data-i18n="bagTitle">รายการสั่งซื้อ</strong>
+        <button class="btn" data-close="bagOverlay" type="button" data-i18n="close">ปิด</button>
+      </div>
+      <p style="font-size:11.5px; color:var(--muted); margin-bottom:10px;" data-i18n="pasteNote">
+        กดคัดลอกข้อความ แล้วนำไปวางส่งในแชท IG @rusty.work_ ได้ทันทีครับ
+      </p>
+      <div id="bagItems"></div>
+      <div class="order-preview mono" id="orderPreviewBox"></div>
+      <div style="display:flex; justify-content:space-between; font-weight:600; margin:12px 0;">
+        <span data-i18n="total">ยอดรวม</span>
+        <span class="mono" id="bagTotal">฿0</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="copyBtn" type="button" style="flex:1; padding:9px 12px;" data-i18n="copy">คัดลอกข้อความ</button>
+        <button class="btn dark" id="igBtn" type="button" style="flex:1.25; padding:9px 12px;" data-i18n="sendIg">คัดลอก & ทัก IG</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ownerOverlay">
+    <div class="sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:16px;" data-i18n="ownerTitle">โหมดเจ้าของร้าน</strong>
+        <button class="btn" data-close="ownerOverlay" type="button" data-i18n="close">ปิด</button>
+      </div>
+      <p style="font-size:11.5px; color:var(--muted); margin-bottom:12px;" data-i18n="ownerHint">
+        เลือกรูปจากเครื่องได้โดยตรง ระบบจะเก็บในเครื่องนี้ทันที
+      </p>
+
+      <form id="addForm" style="background:#fff; border:1px solid var(--line); border-radius:18px; padding:12px; margin-bottom:14px;">
+        <div class="field">
+          <label data-i18n="fCode">รหัสสินค้า</label>
+          <input type="text" id="fCode" placeholder="B136 MOS" required />
+        </div>
+        <div class="field">
+          <label data-i18n="fName">ชื่อรุ่น / สินค้า</label>
+          <input type="text" id="fName" placeholder="Carhartt Double Knee Original Dungaree Fit 2014’s" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field">
+            <label data-i18n="fPrice">ราคา (บาท)</label>
+            <input type="number" id="fPrice" placeholder="0" required />
+          </div>
+          <div class="field">
+            <label data-i18n="fSpec">สัดส่วน / สภาพ</label>
+            <input type="text" id="fSpec" placeholder="Size 30x30 · เอว 36 · ยาว 40 · ปลายขา 9 · 9/10" />
+          </div>
+        </div>
+
+        <div class="picker-grid">
+          <div class="picker-box">
+            <input type="file" id="fileFront" accept="image/*" style="display:none;" />
+            <button class="btn" type="button" id="pickFrontBtn" style="width:100%;" data-i18n="pickFront">เลือกรูปด้านหน้า</button>
+            <img id="previewFront" class="picker-preview" alt="Front preview" />
+          </div>
+          <div class="picker-box">
+            <input type="file" id="fileBack" accept="image/*" style="display:none;" />
+            <button class="btn" type="button" id="pickBackBtn" style="width:100%;" data-i18n="pickBack">เลือกรูปด้านหลัง</button>
+            <img id="previewBack" class="picker-preview" alt="Back preview" />
+          </div>
+        </div>
+
+        <button class="btn dark" type="submit" style="width:100%; padding:9px 14px;" data-i18n="fSubmit">เพิ่มแขวนบนราว</button>
+      </form>
+
+      <div id="ownerList"></div>
+      <button class="btn" id="resetBtn" type="button" style="width:100%; margin-top:8px; padding:9px 14px;" data-i18n="reset">รีเซ็ตข้อมูลเริ่มต้น</button>
+    </div>
+  </div>
+
+  <script>
+    const IG_URL = 'https://ig.me/m/rusty.work_';
+    const BG_LOGO_URL = './bg-logo.jpg';
+    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/YOUR_PUBLISHED_ID/pub?output=csv';
+    const STORAGE_KEY = 'rusty_work_rack_sheet_v1';
+
+    const FALLBACK_ITEMS = [
+      {
+        id: 'b136-mos',
+        code: 'B136 MOS',
+        name: 'Carhartt Double Knee Original Dungaree Fit 2014’s',
+        price: 0,
+        spec: 'Size 30x30 · Waist (วัดจริง) 36" · Length (ยาว) 40" · Leg opening (ปลายขา) 9" · Condition 9/10',
+        sold: false,
+        frontImg: './b136-mos-1.jpg',
+        backImg: './b136-mos-2.jpg'
+      }
+    ];
+
+    const TEXT = {
+      th: {
+        ownerBtn: 'โหมดเจ้าของร้าน',
+        bagBtn: 'ถุงสั่งซื้อ (IG DM)',
+        bagTitle: 'รายการสั่งซื้อ',
+        pasteNote: 'กดคัดลอกข้อความ แล้วนำไปวางส่งในแชท IG @rusty.work_ ได้ทันทีครับ',
+        close: 'ปิด',
+        total: 'ยอดรวม',
+        copy: 'คัดลอกข้อความ',
+        sendIg: 'คัดลอก & ทัก IG',
+        buyNow: 'สั่งซื้อตัวนี้เลย',
+        ownerTitle: 'โหมดเจ้าของร้าน',
+        ownerHint: 'เลือกรูปจากเครื่องได้โดยตรง ระบบจะเก็บในเครื่องนี้ทันที',
+        fCode: 'รหัสสินค้า',
+        fName: 'ชื่อรุ่น / สินค้า',
+        fPrice: 'ราคา (บาท)',
+        fSpec: 'สัดส่วน / สภาพ',
+        pickFront: 'เลือกรูปด้านหน้า',
+        pickBack: 'เลือกรูปด้านหลัง',
+        fSubmit: 'เพิ่มแขวนบนราว',
+        reset: 'รีเซ็ตข้อมูลเริ่มต้น',
+        addBag: 'หยิบใส่ถุง',
+        sold: 'ขายแล้ว',
+        avail: 'พร้อมขาย',
+        front: 'ด้านหน้า',
+        back: 'ด้านหลัง',
+        copied: 'คัดลอกข้อความแล้ว วางในแชท IG ได้เลย',
+        added: 'หยิบลงถุงสั่งซื้อแล้ว',
+        empty: 'ยังไม่มีสินค้าในถุง',
+        imgReady: 'เตรียมรูปเรียบร้อย',
+        synced: 'อัปเดตข้อมูลจาก Google Sheets แล้ว'
+      },
+      en: {
+        ownerBtn: 'Owner Mode',
+        bagBtn: 'Order Bag (IG DM)',
+        bagTitle: 'Order Bag',
+        pasteNote: 'Copy order text and paste it directly into @rusty.work_ DM.',
+        close: 'Close',
+        total: 'Total',
+        copy: 'Copy Order',
+        sendIg: 'Copy & Open IG',
+        buyNow: 'Order This Piece',
+        ownerTitle: 'Owner Mode',
+        ownerHint: 'Pick photos directly from your device; saved locally in this browser.',
+        fCode: 'Item Code',
+        fName: 'Item Name',
+        fPrice: 'Price (THB)',
+        fSpec: 'Measurements / Note',
+        pickFront: 'Pick Front Photo',
+        pickBack: 'Pick Back Photo',
+        fSubmit: 'Add to Rack',
+        reset: 'Reset Default',
+        addBag: 'Add to Bag',
+        sold: 'SOLD',
+        avail: 'AVAILABLE',
+        front: 'FRONT',
+        back: 'BACK',
+        copied: 'Copied! Paste into IG DM',
+        added: 'Added to bag',
+        empty: 'Bag is empty',
+        imgReady: 'Photo ready',
+        synced: 'Synced from Google Sheets'
+      }
+    };
+
+    let lang = 'th';
+    let selectedId = null;
+    let viewSide = 'front';
+    let bag = [];
+    let items = loadCachedItems();
+    let draftFrontImg = '';
+    let draftBackImg = '';
+
+    function applyBackgroundWatermark() {
+      const el = document.getElementById('bgWatermark');
+      if (el && BG_LOGO_URL) {
+        el.style.backgroundImage = `url("${BG_LOGO_URL}")`;
+      }
+    }
+
+    function loadCachedItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(FALLBACK_ITEMS));
+    }
+
+    function saveItems() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {
+        toast('พื้นที่เก็บข้อมูลรูปเต็ม ลองลบบางรายการออกครับ');
+      }
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        const next = line[i + 1];
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function parseSheetCsv(csvText) {
+      const lines = csvText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (lines.length < 2) return [];
+      const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
+      const idx = (key) => headers.indexOf(key);
+
+      const parsedRows = [];
+      lines.slice(1).forEach((line, rowIndex) => {
+        const cols = parseCsvLine(line);
+        const code = idx('code') >= 0 ? (cols[idx('code')] || '') : '';
+        const name = idx('name') >= 0 ? (cols[idx('name')] || '') : '';
+        if (!code && !name) return;
+
+        const rawPrice = idx('price') >= 0 ? String(cols[idx('price')] || '0').replace(/[^0-9.]/g, '') : '0';
+        const price = Number(rawPrice) || 0;
+        const spec = idx('spec') >= 0 ? (cols[idx('spec')] || '-') : '-';
+        const rawSold = idx('sold') >= 0 ? String(cols[idx('sold')] || '').toLowerCase() : '';
+        const sold = rawSold === 'true' || rawSold === '1' || rawSold === 'yes' || rawSold === 'sold' || rawSold === 'ขายแล้ว';
+        const frontImg = idx('frontimg') >= 0 ? (cols[idx('frontimg')] || '') : '';
+        const backImg = idx('backimg') >= 0 ? (cols[idx('backimg')] || '') : '';
+
+        parsedRows.push({
+          id: `sheet-${rowIndex + 1}-${code || name}`,
+          code: code || `ITEM-${rowIndex + 1}`,
+          name: name || code,
+          price,
+          spec,
+          sold,
+          frontImg,
+          backImg
+        });
+      });
+
+      return parsedRows;
+    }
+
+    async function syncFromGoogleSheets() {
+      if (!SHEET_CSV_URL || SHEET_CSV_URL.includes('YOUR_PUBLISHED_ID')) return;
+      try {
+        const sep = SHEET_CSV_URL.includes('?') ? '&' : '?';
+        const res = await fetch(`${SHEET_CSV_URL}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const csvText = await res.text();
+        const sheetItems = parseSheetCsv(csvText);
+        if (sheetItems.length) {
+          items = sheetItems;
+          if (!items.some((i) => i.id === selectedId)) {
+            selectedId = items[0].id;
+          }
+          saveItems();
+          render();
+          toast(TEXT[lang].synced);
+        }
+      } catch (e) {}
+    }
+
+    function compressImageFile(file, maxWidth = 800, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round((img.width || maxWidth) * scale);
+            canvas.height = Math.round((img.height || maxWidth) * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function fmt(n) {
+      return '฿' + Number(n || 0).toLocaleString('en-US');
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function getActiveItem() {
+      return items.find((x) => x.id === selectedId) || items[0];
+    }
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.getElementById('langToggle').textContent = lang === 'th' ? 'EN' : 'TH';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (TEXT[lang][k]) el.textContent = TEXT[lang][k];
+      });
+    }
+
+    function renderRack() {
+      const active = getActiveItem();
+      if (!active) return;
+      selectedId = active.id;
+
+      const idx = items.findIndex((i) => i.id === active.id) + 1;
+      const pad = (n) => String(n).padStart(2, '0');
+      document.getElementById('rackCounter').textContent = `${pad(idx)} / ${pad(items.length)}`;
+
+      const track = document.getElementById('hangerTrack');
+      track.innerHTML = items.map((it) => {
+        const isSel = it.id === active.id;
+        const imgUrl = isSel
+          ? (viewSide === 'back' ? (it.backImg || it.frontImg) : (it.frontImg || it.backImg))
+          : (it.frontImg || it.backImg);
+        const sideLabel = isSel ? (viewSide === 'back' ? TEXT[lang].back : TEXT[lang].front) : TEXT[lang].front;
+
+        return `
+          <div class="hanger-piece ${isSel ? 'selected' : ''}" data-pick="${it.id}">
+            <div class="hook"></div>
+            <div class="hanger-arms"></div>
+            <div class="garment-visual">
+              ${it.sold ? `<span class="tag-sold mono">${TEXT[lang].sold}</span>` : ''}
+              ${isSel ? `<span class="side-pill mono">${sideLabel}</span>` : ''}
+              ${
+                imgUrl
+                  ? `<img src="${imgUrl}" alt="${it.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+                     <div class="garment-sketch mono" style="display:none;">
+                       <div style="font-size:11px; font-weight:600;">${it.code}</div>
+                       <div style="font-size:9px; color:var(--muted); margin-top:4px;">${sideLabel}</div>
+                     </div>`
+                  : `<div class="garment-sketch mono">
+                       <div style="font-size:11px; font-weight:600;">${it.code}</div>
+                       <div style="font-size:9px; color:var(--muted); margin-top:4px;">${sideLabel}</div>
+                     </div>`
+              }
+            </div>
+            <div class="piece-caption">
+              <div style="font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:126px;">${it.name}</div>
+              <div class="mono" style="color:${it.sold ? 'var(--sold)' : 'var(--sage)'}; font-weight:600;">
+                ${it.sold ? TEXT[lang].sold : (it.price > 0 ? fmt(it.price) : 'DM PRICE')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      track.querySelectorAll('[data-pick]').forEach((node) => {
+        node.addEventListener('click', () => {
+          const nextId = node.getAttribute('data-pick');
+          if (selectedId === nextId) {
+            viewSide = viewSide === 'front' ? 'back' : 'front';
+          } else {
+            selectedId = nextId;
+            viewSide = 'front';
+          }
+          render();
+        });
+      });
+    }
+
+    function addItemToBag(itemId) {
+      const found = bag.find((b) => b.id === itemId);
+      if (found) found.qty += 1;
+      else bag.push({ id: itemId, qty: 1 });
+      renderBagBadge();
+    }
+
+    async function copyAndGoIg(textToCopy) {
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        toast(TEXT[lang].copied);
+      } catch (e) {}
+      window.open(IG_URL, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderDetail() {
+      const it = getActiveItem();
+      if (!it) return;
+      const panel = document.getElementById('detailPanel');
+      const priceText = it.sold ? TEXT[lang].sold : (it.price > 0 ? fmt(it.price) : 'สอบถามราคา');
+
+      panel.innerHTML = `
+        <div class="detail-top">
+          <div>
+            <div class="mono" style="font-size:10.5px; letter-spacing:0.08em; color:var(--muted);">${it.code}</div>
+            <div style="font-size:16.5px; font-weight:600; margin-top:2px;">${it.name}</div>
+            <div class="mono" style="font-size:14.5px; font-weight:600; color:${it.sold ? 'var(--sold)' : 'var(--sage)'}; margin-top:3px;">
+              ${priceText}
+            </div>
+          </div>
+
+          <div class="side-switch mono">
+            <button class="side-btn ${viewSide === 'front' ? 'active' : ''}" id="btnFront" type="button">${TEXT[lang].front}</button>
+            <button class="side-btn ${viewSide === 'back' ? 'active' : ''}" id="btnBack" type="button">${TEXT[lang].back}</button>
+          </div>
+        </div>
+
+        <div class="detail-spec">${it.spec || '-'}</div>
+
+        <div class="detail-actions">
+          <button class="btn" id="addSelectedBtn" style="flex:0.85; padding:10px 12px; font-size:12px;" ${it.sold ? 'disabled' : ''}>
+            ${it.sold ? TEXT[lang].sold : TEXT[lang].addBag}
+          </button>
+          <button class="btn dark" id="buyNowBtn" style="flex:1.15; padding:10px 14px; font-size:12.5px;" ${it.sold ? 'disabled' : ''}>
+            ${it.sold ? TEXT[lang].sold : TEXT[lang].buyNow}
+          </button>
+        </div>
+      `;
+
+      document.getElementById('btnFront').addEventListener('click', () => {
+        viewSide = 'front';
+        render();
+      });
+      document.getElementById('btnBack').addEventListener('click', () => {
+        viewSide = 'back';
+        render();
+      });
+
+      const addBtn = document.getElementById('addSelectedBtn');
+      if (addBtn && !it.sold) {
+        addBtn.addEventListener('click', () => {
+          addItemToBag(it.id);
+          toast(TEXT[lang].added);
+        });
+      }
+
+      const buyBtn = document.getElementById('buyNowBtn');
+      if (buyBtn && !it.sold) {
+        buyBtn.addEventListener('click', () => {
+          const priceLabel = it.price > 0 ? fmt(it.price) : 'สอบถามราคา';
+          const singleOrder = [
+            'สั่งซื้อสินค้า RUSTY.WORK_',
+            `- [${it.code}] ${it.name} (${priceLabel})`,
+            `สัดส่วน/สภาพ: ${it.spec || '-'}`
+          ].join('\n');
+          copyAndGoIg(singleOrder);
+        });
+      }
+    }
+
+    function renderBagBadge() {
+      const qty = bag.reduce((s, x) => s + x.qty, 0);
+      const total = bag.reduce((s, x) => {
+        const it = items.find((i) => i.id === x.id);
+        return s + (it ? it.price * x.qty : 0);
+      }, 0);
+      document.getElementById('bagBadge').textContent = `${qty} · ${fmt(total)}`;
+    }
+
+    function buildOrderText() {
+      const lines = ['สั่งซื้อสินค้า RUSTY.WORK_'];
+      let total = 0;
+      bag.forEach((b) => {
+        const it = items.find((i) => i.id === b.id);
+        if (!it) return;
+        const sub = it.price * b.qty;
+        total += sub;
+        const priceLabel = it.price > 0 ? fmt(sub) : 'สอบถามราคา';
+        lines.push(`- [${it.code}] ${it.name} x${b.qty} (${priceLabel})`);
+      });
+      lines.push(`ยอดรวม: ${fmt(total)}`);
+      return lines.join('\n');
+    }
+
+    function openBag() {
+      const wrap = document.getElementById('bagItems');
+      const previewBox = document.getElementById('orderPreviewBox');
+      let total = 0;
+
+      if (!bag.length) {
+        wrap.innerHTML = `<div style="padding:14px 0; text-align:center; color:var(--muted); font-size:13px;">${TEXT[lang].empty}</div>`;
+        previewBox.textContent = 'สั่งซื้อสินค้า RUSTY.WORK_\n(ยังไม่ได้เลือกสินค้า)';
+      } else {
+        wrap.innerHTML = bag.map((b) => {
+          const it = items.find((i) => i.id === b.id);
+          if (!it) return '';
+          total += it.price * b.qty;
+          const unitLabel = it.price > 0 ? fmt(it.price) : 'สอบถามราคา';
+          return `
+            <div class="row-card">
+              <div>
+                <div style="font-weight:600;">${it.name}</div>
+                <div class="mono" style="font-size:11px; color:var(--muted);">${it.code} · ${unitLabel} x${b.qty}</div>
+              </div>
+              <button class="btn" data-del-bag="${it.id}" type="button">✕</button>
+            </div>
+          `;
+        }).join('');
+        previewBox.textContent = buildOrderText();
+      }
+
+      document.getElementById('bagTotal').textContent = fmt(total);
+
+      wrap.querySelectorAll('[data-del-bag]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          bag = bag.filter((x) => x.id !== btn.getAttribute('data-del-bag'));
+          renderBagBadge();
+          openBag();
+        });
+      });
+
+      document.getElementById('bagOverlay').classList.add('open');
+    }
+
+    function openOwner() {
+      const list = document.getElementById('ownerList');
+      list.innerHTML = items.map((it) => `
+        <div class="row-card">
+          <div>
+            <div style="font-weight:600;">${it.name} <span class="mono" style="color:var(--muted);">(${it.code})</span></div>
+            <div class="mono" style="font-size:11px; color:var(--muted);">${it.price > 0 ? fmt(it.price) : 'สอบถามราคา'} · ${it.sold ? TEXT[lang].sold : TEXT[lang].avail}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn" data-toggle-sold="${it.id}" type="button">${it.sold ? TEXT[lang].avail : TEXT[lang].sold}</button>
+            <button class="btn" data-rm-item="${it.id}" type="button">ลบ</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-toggle-sold]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = items.find((i) => i.id === btn.getAttribute('data-toggle-sold'));
+          if (target) {
+            target.sold = !target.sold;
+            saveItems();
+            render();
+            openOwner();
+          }
+        });
+      });
+
+      list.querySelectorAll('[data-rm-item]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (items.length <= 1) return;
+          const id = btn.getAttribute('data-rm-item');
+          items = items.filter((i) => i.id !== id);
+          if (selectedId === id) selectedId = items[0].id;
+          saveItems();
+          render();
+          openOwner();
+        });
+      });
+
+      document.getElementById('ownerOverlay').classList.add('open');
+    }
+
+    function resetDraftPreviews() {
+      draftFrontImg = '';
+      draftBackImg = '';
+      document.getElementById('fileFront').value = '';
+      document.getElementById('fileBack').value = '';
+      const pf = document.getElementById('previewFront');
+      const pb = document.getElementById('previewBack');
+      pf.removeAttribute('src');
+      pb.removeAttribute('src');
+      pf.classList.remove('show');
+      pb.classList.remove('show');
+    }
+
+    function render() {
+      applyLang();
+      renderRack();
+      renderDetail();
+      renderBagBadge();
+    }
+
+    document.getElementById('pickFrontBtn').addEventListener('click', () => {
+      document.getElementById('fileFront').click();
+    });
+    document.getElementById('pickBackBtn').addEventListener('click', () => {
+      document.getElementById('fileBack').click();
+    });
+
+    document.getElementById('fileFront').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      draftFrontImg = await compressImageFile(f);
+      const img = document.getElementById('previewFront');
+      img.src = draftFrontImg;
+      img.classList.add('show');
+      toast(TEXT[lang].imgReady);
+    });
+
+    document.getElementById('fileBack').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      draftBackImg = await compressImageFile(f);
+      const img = document.getElementById('previewBack');
+      img.src = draftBackImg;
+      img.classList.add('show');
+      toast(TEXT[lang].imgReady);
+    });
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      lang = lang === 'th' ? 'en' : 'th';
+      render();
+    });
+
+    document.getElementById('openBag').addEventListener('click', openBag);
+    document.getElementById('openOwner').addEventListener('click', openOwner);
+
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.getAttribute('data-close')).classList.remove('open');
+      });
+    });
+
+    document.querySelectorAll('.overlay').forEach((ov) => {
+      ov.addEventListener('click', (e) => {
+        if (e.target === ov) ov.classList.remove('open');
+      });
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      if (!bag.length) return toast(TEXT[lang].empty);
+      try {
+        await navigator.clipboard.writeText(buildOrderText());
+        toast(TEXT[lang].copied);
+      } catch (e) {
+        toast(buildOrderText());
+      }
+    });
+
+    document.getElementById('igBtn').addEventListener('click', async () => {
+      if (!bag.length) return toast(TEXT[lang].empty);
+      await copyAndGoIg(buildOrderText());
+    });
+
+    document.getElementById('addForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = document.getElementById('fCode').value.trim() || 'RW-NEW';
+      const name = document.getElementById('fName').value.trim();
+      const price = Number(document.getElementById('fPrice').value) || 0;
+      const spec = document.getElementById('fSpec').value.trim() || '-';
+      if (!name) return;
+
+      const created = {
+        id: 'p-' + Date.now(),
+        code,
+        name,
+        price,
+        spec,
+        sold: false,
+        frontImg: draftFrontImg,
+        backImg: draftBackImg
+      };
+      items.unshift(created);
+      selectedId = created.id;
+      viewSide = 'front';
+      saveItems();
+      e.target.reset();
+      resetDraftPreviews();
+      render();
+      openOwner();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      items = JSON.parse(JSON.stringify(FALLBACK_ITEMS));
+      selectedId = items[0].id;
+      viewSide = 'front';
+      resetDraftPreviews();
+      render();
+      openOwner();
+    });
+
+    applyBackgroundWatermark();
+    render();
+    syncFromGoogleSheets();
+  </script>
+</body>
+</html>
