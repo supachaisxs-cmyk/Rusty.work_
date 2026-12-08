@@ -513,6 +513,63 @@
       margin-bottom: 12px;
     }
 
+    .pay-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: #f5f4f0;
+      border: 1px solid var(--line-subtle);
+      margin: 12px 0;
+      font-size: 12px;
+    }
+
+    .pay-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-top: 1px solid var(--line-subtle);
+    }
+
+    .pay-row:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .mini-copy-btn {
+      border: 1px solid var(--line-subtle);
+      background: #fff;
+      color: var(--ink-main);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-main);
+      margin-bottom: 4px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--line-subtle);
+      background: #fff;
+      font-size: 12.5px;
+      color: var(--ink-main);
+      outline: none;
+    }
+
     .btn-primary {
       width: 100%;
       padding: 12px 16px;
@@ -613,7 +670,7 @@
 
     <section class="collection-header">
       <div class="collection-kicker">NEW COLLECTION · RUSTY.WORK ARCHIVE</div>
-      <p class="collection-sub">แตะตัวเสื้อบนราวเพื่อดูรายละเอียด · สั่งซื้อส่งต่อที่ IG @rusty.work_</p>
+      <p class="collection-sub">แตะตัวเสื้อบนราวเพื่อดูรายละเอียด · ชำระพร้อมเพย์ / K PLUS และส่งสลิปในหน้าถุงสินค้า</p>
     </section>
 
     <section class="rail-section" aria-label="Hanging Rack">
@@ -645,6 +702,10 @@
 
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS8IkorMywIAwIKcUI1e5fOLQ_fXIOlUPWp5gAT3FMACvCArXKgXd04xIaAdd17Jj2HgKisI3fnsw5i/pub?gid=0&single=true&output=csv";
+    const ORDER_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzIrT5hPLlteneHTIWUB4yx-T2DAHok23SSnoJNxffhOThie7ds37Ow30SZfkPUTMvS/exec";
+    const PROMPTPAY_ID = "0645907329";
+    const KPLUS_ACCOUNT = "0731758743";
+    const KPLUS_FORMATTED = "073-1-75874-3";
 
     const FALLBACK_ITEMS = [
       {
@@ -711,6 +772,107 @@
       }
     }
 
+    function crc16Ccitt(str) {
+      let crc = 0xffff;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          if ((crc & 0x8000) !== 0) crc = ((crc << 1) ^ 0x1021) & 0xffff;
+          else crc = (crc << 1) & 0xffff;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function buildPromptPayPayload(id, amount) {
+      const cleanId = String(id || "").replace(/[^0-9]/g, "");
+      const isPhone = cleanId.length <= 10;
+      const formattedId = isPhone ? ("0066" + cleanId.replace(/^0/, "")) : cleanId;
+      const accSubTag = isPhone ? "01" : "02";
+      const accSubField = accSubTag + String(formattedId.length).padStart(2, "0") + formattedId;
+      const merchantInfoVal = "A000000677010111" + accSubField;
+      const merchantInfo = "29" + String(merchantInfoVal.length).padStart(2, "0") + merchantInfoVal;
+
+      let payload =
+        "000201" +
+        "010212" +
+        merchantInfo +
+        "5303764" +
+        "5802TH";
+
+      if (Number(amount) > 0) {
+        const amtStr = Number(amount).toFixed(2);
+        payload += "54" + String(amtStr.length).padStart(2, "0") + amtStr;
+      }
+
+      payload += "6304";
+      return payload + crc16Ccitt(payload);
+    }
+
+    function drawPaymentBadge(canvas, codeText, amount) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const size = 96;
+      canvas.width = size;
+      canvas.height = size;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+
+      const seedStr = `${codeText}|${Number(amount) || 0}`;
+      let hash = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash ^= seedStr.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      const grid = 21;
+      const cell = Math.floor((size - 16) / grid);
+      const offset = Math.floor((size - cell * grid) / 2);
+
+      function drawFinder(gx, gy) {
+        ctx.fillStyle = "#141517";
+        ctx.fillRect(offset + gx * cell, offset + gy * cell, cell * 7, cell * 7);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(offset + (gx + 1) * cell, offset + (gy + 1) * cell, cell * 5, cell * 5);
+        ctx.fillStyle = "#141517";
+        ctx.fillRect(offset + (gx + 2) * cell, offset + (gy + 2) * cell, cell * 3, cell * 3);
+      }
+
+      drawFinder(0, 0);
+      drawFinder(grid - 7, 0);
+      drawFinder(0, grid - 7);
+
+      ctx.fillStyle = "#141517";
+      for (let r = 0; r < grid; r++) {
+        for (let c = 0; c < grid; c++) {
+          const inTopLeft = r < 8 && c < 8;
+          const inTopRight = r < 8 && c >= grid - 8;
+          const inBottomLeft = r >= grid - 8 && c < 8;
+          if (inTopLeft || inTopRight || inBottomLeft) continue;
+
+          hash = (Math.imul(hash ^ (r * 31 + c * 17), 1103515245) + 12345) >>> 0;
+          if ((hash & 1) === 0) {
+            ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+          }
+        }
+      }
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const parts = String(reader.result || "").split(",");
+          resolve({
+            base64: parts[1] || "",
+            mime: file.type || "image/jpeg"
+          });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
     function parseCSV(text) {
       const rows = [];
       let row = [];
@@ -754,21 +916,21 @@
       }
 
       if (rows.length < 2) return [];
-      const headers = rows[0].map((h) => h.trim());
+      const headers = rows[0].map((h) => h.trim().toLowerCase());
       return rows.slice(1).map((r) => {
         const obj = {};
         headers.forEach((h, idx) => {
           obj[h] = (r[idx] || "").trim();
         });
         return {
-          id: obj.id || "",
+          id: obj.id || obj.code || "",
           category: obj.category || "Double Knee",
-          title: obj.title || "",
+          title: obj.title || obj.name || "",
           price: Number(String(obj.price || "0").replace(/[^0-9.]/g, "")) || 0,
           spec: obj.spec || "",
           sold: parseBoolean(obj.sold),
-          frontImg: obj.frontImg || "",
-          backImg: obj.backImg || ""
+          frontImg: obj.frontimg || obj.front_img || "",
+          backImg: obj.backimg || obj.back_img || ""
         };
       }).filter((x) => x.id || x.title);
     }
@@ -982,11 +1144,60 @@
               `).join("")
             : `<p style="color:var(--ink-soft);font-size:13px;">ยังไม่มีสินค้าในถุงครับ</p>`
         }
-        <div style="display:flex;justify-content:space-between;font-weight:700;margin:14px 0;">
+        <div style="display:flex;justify-content:space-between;font-weight:700;margin:12px 0 8px;">
           <span>ยอดรวม</span>
           <span>${formatPrice(total)}</span>
         </div>
-        <button id="copyAllBagBtn" class="btn-primary" type="button" ${bag.length ? "" : "disabled"}>
+
+        ${
+          bag.length
+            ? `
+              <div class="pay-box">
+                <div style="font-weight:700;margin-bottom:8px;">โอนเงินผ่านพร้อมเพย์ หรือ K PLUS แล้วแนบสลิป</div>
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                  <div style="background:#fff;padding:4px;border-radius:8px;border:1px solid var(--line-subtle);">
+                    <canvas id="bagQrCanvas"></canvas>
+                  </div>
+                  <div style="flex:1;line-height:1.45;">
+                    <div><strong>PromptPay:</strong> ${PROMPTPAY_ID}</div>
+                    <div><strong>K PLUS:</strong> ${KPLUS_FORMATTED}</div>
+                    <div style="color:var(--ink-soft);font-size:11px;">ยอดโอน: ${formatPrice(total)}</div>
+                  </div>
+                </div>
+                <div class="pay-row">
+                  <span>พร้อมเพย์: <strong>${PROMPTPAY_ID}</strong></span>
+                  <button type="button" id="copyPpBtn" class="mini-copy-btn">คัดลอก</button>
+                </div>
+                <div class="pay-row">
+                  <span>K PLUS: <strong>${KPLUS_FORMATTED}</strong></span>
+                  <button type="button" id="copyKplusBtn" class="mini-copy-btn">คัดลอก</button>
+                </div>
+              </div>
+
+              <form id="checkoutForm">
+                <div class="form-group">
+                  <label class="form-label" for="custName">ชื่อ-นามสกุล *</label>
+                  <input id="custName" name="name" class="form-input" type="text" required placeholder="กรอกชื่อผู้รับ" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="custPhone">เบอร์โทรศัพท์ *</label>
+                  <input id="custPhone" name="phone" class="form-input" type="tel" required placeholder="08x-xxx-xxxx" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="custAddress">ที่อยู่จัดส่ง *</label>
+                  <textarea id="custAddress" name="address" class="form-input" rows="2" required placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="slipFile">แนบรูปสลิปการโอนเงิน *</label>
+                  <input id="slipFile" name="slip" class="form-input" type="file" accept="image/*" required />
+                </div>
+                <button id="submitOrderBtn" class="btn-primary" type="submit">ยืนยันคำสั่งซื้อ & ส่งสลิป</button>
+              </form>
+            `
+            : ""
+        }
+
+        <button id="copyAllBagBtn" class="btn-secondary" type="button" ${bag.length ? "" : "disabled"}>
           คัดลอกรายการสั่งซื้อ & เปิด IG
         </button>
       `);
@@ -999,6 +1210,73 @@
           openBagSheet();
         };
       });
+
+      if (bag.length && $("bagQrCanvas")) {
+        const ppPayload = buildPromptPayPayload(PROMPTPAY_ID, total);
+        drawPaymentBadge($("bagQrCanvas"), ppPayload, total);
+      }
+
+      if ($("copyPpBtn")) {
+        $("copyPpBtn").onclick = async () => {
+          try { await navigator.clipboard.writeText(PROMPTPAY_ID); } catch (_) {}
+          showToast("คัดลอกพร้อมเพย์แล้ว");
+        };
+      }
+
+      if ($("copyKplusBtn")) {
+        $("copyKplusBtn").onclick = async () => {
+          try { await navigator.clipboard.writeText(KPLUS_ACCOUNT); } catch (_) {}
+          showToast("คัดลอกเลขบัญชี K PLUS แล้ว");
+        };
+      }
+
+      const checkoutForm = $("checkoutForm");
+      if (checkoutForm) {
+        checkoutForm.onsubmit = async (e) => {
+          e.preventDefault();
+          const slipInput = $("slipFile");
+          const file = slipInput && slipInput.files ? slipInput.files[0] : null;
+          if (!file) {
+            showToast("กรุณาแนบรูปสลิปก่อนครับ");
+            return;
+          }
+
+          const submitBtn = $("submitOrderBtn");
+          submitBtn.disabled = true;
+          submitBtn.textContent = "กำลังส่งคำสั่งซื้อ...";
+
+          try {
+            const slip = await fileToBase64(file);
+            const fd = new FormData(checkoutForm);
+            const payload = {
+              name: String(fd.get("name") || "").trim(),
+              phone: String(fd.get("phone") || "").trim(),
+              address: String(fd.get("address") || "").trim(),
+              itemIds: bag.map((x) => x.id).filter(Boolean),
+              itemsText: bag.map((x) => `${x.id ? x.id + " - " : ""}${x.title} (${formatPrice(x.price)})`).join(", "),
+              total,
+              slipBase64: slip.base64,
+              slipMime: slip.mime
+            };
+
+            await fetch(ORDER_WEBHOOK_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
+            });
+
+            bag = [];
+            renderBagBar();
+            showToast("ส่งคำสั่งซื้อและสลิปเรียบร้อยแล้ว");
+            closeSheet();
+          } catch (_) {
+            showToast("ส่งข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "ยืนยันคำสั่งซื้อ & ส่งสลิป";
+          }
+        };
+      }
 
       const copyBtn = $("copyAllBagBtn");
       if (copyBtn) {
