@@ -12,11 +12,11 @@
       --bg-base: #3e312b;
       --bg-radial: radial-gradient(circle at 50% 44%, #7b665b 0%, #57463e 42%, #332722 100%);
       --ink-light: #f6f1ed;
-      --ink-muted: rgba(246, 241, 237, 0.72);
+      --ink-muted: rgba(246, 241, 237, 0.74);
       --pill-white: #f8f5f2;
       --pill-ink: #2b211c;
-      --glass-btn: rgba(255, 255, 255, 0.11);
-      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-btn: rgba(255, 255, 255, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.24);
       --surface-card: #ffffff;
       --ink-main: #1b1614;
       --ink-soft: #665a54;
@@ -39,6 +39,7 @@
       background: var(--bg-base);
       background-image: var(--bg-radial);
       background-attachment: fixed;
+      transition: background-color 0.45s ease;
     }
 
     /* Preloader เต่าเดิน */
@@ -146,7 +147,8 @@
       background: rgba(46, 35, 30, 0.84);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      transition: background-color 0.45s ease;
     }
 
     .navbar {
@@ -239,7 +241,7 @@
     }
 
     .nav-icon-btn:hover {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.22);
     }
 
     .ig-nav-btn {
@@ -284,7 +286,7 @@
       padding: 9px 16px;
       border-radius: 999px;
       border: 1px solid var(--glass-border);
-      background: rgba(24, 18, 15, 0.65);
+      background: rgba(20, 15, 13, 0.55);
       color: var(--ink-light);
       font-size: 13px;
       outline: none;
@@ -398,7 +400,7 @@
       background: var(--glass-btn);
     }
 
-    /* ตรงกลาง Showcase */
+    /* ตรงกลาง Showcase แบบตัดกรอบ ลอยพร้อมเงาตามรูปทรง */
     .hero-center {
       display: flex;
       flex-direction: column;
@@ -410,7 +412,7 @@
     .garment-showcase {
       position: relative;
       width: 100%;
-      max-width: 340px;
+      max-width: 350px;
       aspect-ratio: 4 / 5;
       display: flex;
       align-items: center;
@@ -421,11 +423,11 @@
     .garment-card-stage {
       width: 100%;
       height: 100%;
-      border-radius: 22px;
-      overflow: hidden;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 28px 50px rgba(15, 10, 8, 0.48);
+      border-radius: 0;
+      overflow: visible;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -434,22 +436,24 @@
     }
 
     .garment-showcase:hover .garment-card-stage {
-      transform: translateY(-3px);
+      transform: translateY(-4px);
     }
 
     .garment-card-stage img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
+      filter: drop-shadow(0 24px 26px rgba(10, 8, 7, 0.58));
+      transition: transform 0.25s ease, filter 0.3s ease;
     }
 
     .stage-floor-shadow {
-      width: 68%;
-      height: 18px;
-      margin-top: 14px;
+      width: 64%;
+      height: 16px;
+      margin-top: 8px;
       border-radius: 999px;
-      background: radial-gradient(ellipse at center, rgba(15, 10, 8, 0.62) 0%, transparent 72%);
+      background: radial-gradient(ellipse at center, rgba(10, 8, 7, 0.58) 0%, transparent 72%);
     }
 
     .center-controls {
@@ -458,7 +462,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 6px;
+      margin-top: 8px;
     }
 
     .arrow-circle {
@@ -466,7 +470,7 @@
       height: 36px;
       border-radius: 999px;
       border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       color: var(--ink-light);
       font-size: 15px;
       display: inline-flex;
@@ -477,7 +481,7 @@
     }
 
     .arrow-circle:hover {
-      background: rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.25);
       transform: scale(1.05);
     }
 
@@ -569,7 +573,7 @@
       padding: 0 10px;
       border-radius: 999px;
       border: 1px solid var(--glass-border);
-      background: rgba(24, 18, 15, 0.45);
+      background: rgba(20, 15, 13, 0.38);
       color: var(--ink-light);
       font-family: inherit;
       font-size: 10.5px;
@@ -594,8 +598,8 @@
       font-size: 11.5px;
       line-height: 1.55;
       color: var(--ink-muted);
-      background: rgba(24, 18, 15, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(20, 15, 13, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       padding: 10px 12px;
       border-radius: 12px;
     }
@@ -608,14 +612,14 @@
       padding: 6px 12px 6px 6px;
       border-radius: 999px;
       border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.1);
       color: var(--ink-light);
       cursor: pointer;
       transition: background 0.16s ease;
     }
 
     .quick-next-garment:hover {
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.2);
     }
 
     .quick-thumb {
@@ -633,7 +637,7 @@
     .quick-thumb img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
     }
 
     .quick-meta {
@@ -652,7 +656,7 @@
     .catalog-section {
       margin-top: 34px;
       padding-top: 24px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
       scroll-margin-top: 84px;
     }
 
@@ -674,8 +678,8 @@
     }
 
     .archive-card {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 14px;
       padding: 10px;
       cursor: pointer;
@@ -692,7 +696,7 @@
 
     .archive-card.selected {
       border-color: var(--pill-white);
-      background: rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.14);
     }
 
     .archive-thumb {
@@ -700,16 +704,18 @@
       aspect-ratio: 4 / 5;
       border-radius: 10px;
       overflow: hidden;
-      background: rgba(24, 18, 15, 0.45);
+      background: rgba(20, 15, 13, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 6px;
     }
 
     .archive-thumb img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
     }
 
     .img-placeholder {
@@ -1268,6 +1274,94 @@
       return `<img src="${safeSrc}" alt="${safeCode} ${safeSide}" onerror="handleImgError(this, '${safeCode}', '${safeSide}')" />`;
     }
 
+    function applyDynamicToneFromImg(imgEl) {
+      const root = document.documentElement;
+      const fallbackBase = "#3e312b";
+      const fallbackRadial = "radial-gradient(circle at 50% 44%, #7b665b 0%, #57463e 42%, #332722 100%)";
+      const fallbackHeader = "rgba(46, 35, 30, 0.84)";
+
+      const resetFallback = () => {
+        root.style.setProperty("--bg-base", fallbackBase);
+        root.style.setProperty("--bg-radial", fallbackRadial);
+        const hdr = document.querySelector(".sticky-header");
+        if (hdr) hdr.style.background = fallbackHeader;
+      };
+
+      if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) {
+        resetFallback();
+        return;
+      }
+
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 24;
+        canvas.height = 24;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(imgEl, 0, 0, 24, 24);
+        const data = ctx.getImageData(0, 0, 24, 24).data;
+
+        let bestColor = null;
+        let bestScore = -1;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const a = data[i + 3];
+          if (a < 128) continue;
+
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+
+          const max = Math.max(r, g, b);
+          const min = Math.min(r, g, b);
+          const sat = max === 0 ? 0 : (max - min) / max;
+          const lum = (r + g + b) / 3;
+
+          if (lum > 35 && lum < 235) {
+            const score = sat * 2 + (1 - Math.abs(lum - 130) / 130);
+            if (score > bestScore) {
+              bestScore = score;
+              bestColor = { r, g, b };
+            }
+          }
+        }
+
+        if (!bestColor) {
+          resetFallback();
+          return;
+        }
+
+        const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
+        const mid = {
+          r: clamp(bestColor.r * 0.92),
+          g: clamp(bestColor.g * 0.92),
+          b: clamp(bestColor.b * 0.92)
+        };
+        const deep = {
+          r: clamp(bestColor.r * 0.45),
+          g: clamp(bestColor.g * 0.45),
+          b: clamp(bestColor.b * 0.45)
+        };
+        const edge = {
+          r: clamp(bestColor.r * 0.28),
+          g: clamp(bestColor.g * 0.28),
+          b: clamp(bestColor.b * 0.28)
+        };
+
+        root.style.setProperty("--bg-base", `rgb(${edge.r}, ${edge.g}, ${edge.b})`);
+        root.style.setProperty(
+          "--bg-radial",
+          `radial-gradient(circle at 50% 44%, rgb(${mid.r}, ${mid.g}, ${mid.b}) 0%, rgb(${deep.r}, ${deep.g}, ${deep.b}) 52%, rgb(${edge.r}, ${edge.g}, ${edge.b}) 100%)`
+        );
+
+        const hdr = document.querySelector(".sticky-header");
+        if (hdr) {
+          hdr.style.background = `rgba(${edge.r}, ${edge.g}, ${edge.b}, 0.84)`;
+        }
+      } catch (_) {
+        resetFallback();
+      }
+    }
+
     function crc16Ccitt(str) {
       let crc = 0xffff;
       for (let i = 0; i < str.length; i++) {
@@ -1516,6 +1610,7 @@
         $("heroCtaText").textContent = "Unavailable";
         $("quickNextThumb").innerHTML = "";
         $("quickNextCode").textContent = "NONE";
+        applyDynamicToneFromImg(null);
         return;
       }
 
@@ -1528,6 +1623,18 @@
       const sideText = activeSide === "back" ? "BACK" : "FRONT";
 
       $("heroGarmentStage").innerHTML = renderMedia(imgSrc, current.id, sideText);
+
+      const heroImg = $("heroGarmentStage").querySelector("img");
+      if (heroImg) {
+        heroImg.crossOrigin = "anonymous";
+        heroImg.addEventListener("load", () => applyDynamicToneFromImg(heroImg), { once: true });
+        if (heroImg.complete && heroImg.naturalWidth) {
+          applyDynamicToneFromImg(heroImg);
+        }
+      } else {
+        applyDynamicToneFromImg(null);
+      }
+
       $("heroItemCode").textContent = `${current.id} · ${current.category}`;
       $("heroItemPrice").innerHTML = current.sold
         ? `<span class="sold-badge-inline">SOLD OUT</span>`
