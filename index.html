@@ -42,7 +42,7 @@
       transition: background-color 0.45s ease;
     }
 
-    /* Preloader คนสวมเสื้อ เดิน แล้วค่อยๆ เปลี่ยนเป็นวิ่ง */
+    /* Preloader เต่าเดิน */
     .preloader {
       position: fixed;
       inset: 0;
@@ -72,59 +72,43 @@
       text-transform: uppercase;
     }
 
-    .runner-track {
+    .turtle-track {
       position: relative;
-      width: 250px;
-      height: 68px;
+      width: 220px;
+      height: 54px;
       overflow: hidden;
     }
 
-    .runner-move {
+    .turtle-walker {
       position: absolute;
-      bottom: 8px;
+      bottom: 6px;
       left: 0;
-      width: 68px;
-      height: 56px;
-      animation: runnerMoveProgress 2.8s cubic-bezier(0.32, 0.04, 0.85, 0.45) infinite;
+      width: 58px;
+      height: 40px;
+      animation: turtleWalkAcross 2.4s linear infinite;
     }
 
-    .runner-body {
+    .turtle-body-bob {
       width: 100%;
       height: 100%;
-      transform-origin: 36px 46px;
-      animation: walkToSprintPose 2.8s ease-in-out infinite;
+      animation: turtleBob 0.55s ease-in-out infinite;
     }
 
-    .shirt-put-on {
-      transform-origin: 36px 26px;
-      animation: putOnShirt 2.8s ease-in-out infinite;
+    .turtle-leg-a {
+      transform-origin: 20px 28px;
+      animation: legSwingA 0.55s ease-in-out infinite;
     }
 
-    .runner-leg-front {
-      transform-origin: 38px 36px;
-      animation: legFrontWalkToRun 2.8s ease-in-out infinite;
+    .turtle-leg-b {
+      transform-origin: 38px 28px;
+      animation: legSwingB 0.55s ease-in-out infinite;
     }
 
-    .runner-leg-back {
-      transform-origin: 35px 36px;
-      animation: legBackWalkToRun 2.8s ease-in-out infinite;
-    }
-
-    .runner-arm-front {
-      transform-origin: 39px 22px;
-      animation: armFrontWalkToRun 2.8s ease-in-out infinite;
-    }
-
-    .runner-arm-back {
-      transform-origin: 34px 22px;
-      animation: armBackWalkToRun 2.8s ease-in-out infinite;
-    }
-
-    .runner-ground-line {
+    .turtle-ground-line {
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 6px;
+      bottom: 4px;
       height: 1.5px;
       background: var(--glass-border);
     }
@@ -135,65 +119,24 @@
       color: var(--ink-muted);
     }
 
-    @keyframes runnerMoveProgress {
-      0% { transform: translateX(-68px); }
-      42% { transform: translateX(62px); }
-      100% { transform: translateX(250px); }
+    @keyframes turtleWalkAcross {
+      0% { transform: translateX(-58px); }
+      100% { transform: translateX(220px); }
     }
 
-    @keyframes putOnShirt {
-      0% { transform: translateY(-9px) scale(0.94); opacity: 0.65; }
-      18% { transform: translateY(0px) scale(1); opacity: 1; }
-      100% { transform: translateY(0px) scale(1); opacity: 1; }
+    @keyframes turtleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
     }
 
-    @keyframes walkToSprintPose {
-      0%, 42% { transform: translateY(0px) rotate(0deg); }
-      65% { transform: translateY(-2px) rotate(8deg); }
-      85% { transform: translateY(-4px) rotate(14deg); }
-      100% { transform: translateY(-3px) rotate(12deg); }
+    @keyframes legSwingA {
+      0%, 100% { transform: rotate(16deg); }
+      50% { transform: rotate(-18deg); }
     }
 
-    @keyframes legFrontWalkToRun {
-      0% { transform: rotate(-10deg); }
-      14% { transform: rotate(12deg); }
-      28% { transform: rotate(-12deg); }
-      42% { transform: rotate(14deg); }
-      54% { transform: rotate(-28deg); }
-      66% { transform: rotate(34deg); }
-      78% { transform: rotate(-34deg); }
-      90% { transform: rotate(38deg); }
-      100% { transform: rotate(-26deg); }
-    }
-
-    @keyframes legBackWalkToRun {
-      0% { transform: rotate(12deg); }
-      14% { transform: rotate(-12deg); }
-      28% { transform: rotate(12deg); }
-      42% { transform: rotate(-14deg); }
-      54% { transform: rotate(30deg); }
-      66% { transform: translateY(-2px) rotate(-32deg); }
-      78% { transform: rotate(34deg); }
-      90% { transform: rotate(-36deg); }
-      100% { transform: rotate(28deg); }
-    }
-
-    @keyframes armFrontWalkToRun {
-      0% { transform: rotate(14deg); }
-      16% { transform: rotate(-12deg); }
-      42% { transform: rotate(12deg); }
-      60% { transform: rotate(-28deg); }
-      80% { transform: rotate(30deg); }
-      100% { transform: rotate(-24deg); }
-    }
-
-    @keyframes armBackWalkToRun {
-      0% { transform: rotate(-12deg); }
-      16% { transform: rotate(12deg); }
-      42% { transform: rotate(-12deg); }
-      60% { transform: rotate(26deg); }
-      80% { transform: rotate(-28deg); }
-      100% { transform: rotate(22deg); }
+    @keyframes legSwingB {
+      0%, 100% { transform: rotate(-18deg); }
+      50% { transform: rotate(16deg); }
     }
 
     /* Sticky Top Navigation Header */
@@ -1158,39 +1101,29 @@
 <body>
   <div id="preloader" class="preloader" aria-hidden="true">
     <div class="preloader-brand">RUSTY.WORK</div>
-    <div class="runner-track">
-      <div class="runner-move">
-        <div class="runner-body">
-          <svg viewBox="0 0 72 60" width="68" height="56" fill="none">
-            <!-- ขาหลัง -->
-            <g class="runner-leg-back">
-              <path d="M35 36 L29 53" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+    <div class="turtle-track">
+      <div class="turtle-walker">
+        <div class="turtle-body-bob">
+          <svg viewBox="0 0 64 44" width="58" height="40" fill="none">
+            <g class="turtle-leg-b">
+              <rect x="35" y="27" width="6" height="10" rx="3" fill="currentColor" opacity="0.7" />
+              <rect x="19" y="27" width="6" height="10" rx="3" fill="currentColor" opacity="0.7" />
             </g>
-            <!-- ขาหน้า -->
-            <g class="runner-leg-front">
-              <path d="M38 36 L45 53" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+            <g class="turtle-leg-a">
+              <rect x="37" y="27" width="6" height="10" rx="3" fill="currentColor" />
+              <rect x="21" y="27" width="6" height="10" rx="3" fill="currentColor" />
             </g>
-
-            <!-- แขนหลัง -->
-            <g class="runner-arm-back">
-              <path d="M34 22 L25 32" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" />
-            </g>
-
-            <!-- ตัวเสื้อที่ค่อยๆ สวมคลุมลำตัว -->
-            <g class="shirt-put-on">
-              <path d="M25 18 L47 18 L50 37 L22 37 Z" fill="currentColor" />
-              <path d="M32 18 L36 23 L40 18" stroke="var(--bg-base)" stroke-width="1.6" fill="none" />
-              <path class="runner-arm-front" d="M39 22 L49 32" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-            </g>
-
-            <!-- ศีรษะ -->
-            <circle cx="36" cy="11" r="5.5" fill="currentColor" />
+            <path d="M9 27 L15 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+            <ellipse cx="51" cy="24" rx="7" ry="5.5" fill="currentColor" />
+            <circle cx="53.5" cy="22.5" r="1.2" fill="var(--bg-base)" />
+            <path d="M15 28 C15 15, 45 15, 45 28 Z" fill="currentColor" />
+            <path d="M23 19 L26 24 L34 24 L37 19" stroke="var(--bg-base)" stroke-width="1.5" fill="none" />
           </svg>
         </div>
       </div>
-      <div class="runner-ground-line"></div>
+      <div class="turtle-ground-line"></div>
     </div>
-    <div class="preloader-status">PUTTING ON &amp; RUNNING...</div>
+    <div class="preloader-status">LOADING ARCHIVE...</div>
   </div>
 
   <div id="toast" class="toast"></div>
